@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: qr-code-generator
+    env: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn --chdir qrproject qrproject.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+      - key: DEBUG
+        value: 'False'
+      - key: SECRET_KEY
+        generateValue: true
