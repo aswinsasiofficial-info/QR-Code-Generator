@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Generate QR Codes Instantly</title>
+    <meta name="description" content="Generate high-quality QR codes instantly and securely. Ideal for URLs, text, and contactless sharing. Completely free and privacy-focused.">
+    
+    <!-- Google Fonts (Outfit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Custom Style Sheet (Vanilla CSS) -->
+    <style>
+        :root {
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-success: #10b981;
+            --brand-success-hover: #059669;
+            --bg-gradient-start: rgba(99, 102, 241, 0.08);
+            --bg-gradient-end: rgba(168, 85, 247, 0.04);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 10% 20%, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 90%), #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            padding: 1.5rem;
+        }
+
+        .qr-card {
+            background-color: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+            max-width: 520px;
+            width: 100%;
+            padding: 2.5rem 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Subtle load-in animation for the card */
+        .animate-card {
+            animation: cardFadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cardFadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .app-logo {
+            font-size: 2.5rem;
+            color: var(--brand-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .app-logo:hover {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        .app-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .app-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control-custom {
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            font-weight: 400;
+            transition: all 0.2s ease-in-out;
+            color: var(--text-dark);
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .form-control-custom::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn-generate {
+            background-color: var(--brand-primary);
+            border: none;
+            border-radius: 0.75rem;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            width: 100%;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background-color: var(--brand-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-generate:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            border-top: 1px dashed #e2e8f0;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-section.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .qr-image-wrapper {
+            background-color: #f8fafc;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: inline-block;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.3s ease;
+        }
+
+        .qr-image-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .qr-image {
+            width: 250px;
+            height: 250px;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        .encoded-text-badge {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            font-family: monospace;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .btn-download {
+            background-color: var(--brand-success);
+            border: none;
+            border-radius: 0.75rem;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            width: 100%;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-download:hover {
+            background-color: var(--brand-success-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-download:active {
+            transform: translateY(0);
+        }
+
+        .alert-custom {
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <main class="qr-card animate-card">
+        <div class="text-center">
+            <div class="app-logo">
+                <i class="bi bi-qr-code"></i>
+            </div>
+            <h1 class="app-title">QR Code Generator</h1>
+            <p class="app-subtitle">Create and download dynamic QR codes instantly.</p>
+        </div>
+
+        <form id="qr-form" novalidate>
+            <!-- CSRF Token Django Template Tag -->
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label for="qr-text-input" class="form-label-custom">Input Content</label>
+                <input 
+                    type="text" 
+                    class="form-control form-control-custom" 
+                    id="qr-text-input" 
+                    placeholder="Enter URL or text..." 
+                    required 
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Error alert container -->
+            <div class="alert alert-danger alert-custom d-none" id="error-alert" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span id="error-message">Something went wrong.</span>
+            </div>
+
+            <button type="submit" class="btn-generate" id="generate-btn">
+                <span class="spinner-border spinner-border-sm me-2 d-none" id="spinner-icon" role="status" aria-hidden="true"></span>
+                <span id="button-text">Generate QR Code</span>
+            </button>
+        </form>
+
+        <!-- Result Section (hidden by default) -->
+        <div class="result-section text-center d-none" id="result-container">
+            <div class="mb-3">
+                <div class="qr-image-wrapper">
+                    <img src="" alt="Generated QR Code" class="qr-image img-fluid mx-auto" id="qr-image">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="small text-muted mb-1">Encoded Content:</div>
+                <div class="encoded-text-badge" id="encoded-label" title="View full encoded text"></div>
+            </div>
+
+            <button type="button" class="btn-download" id="download-btn">
+                <i class="bi bi-cloud-arrow-down-fill me-2"></i>Download QR Code
+            </button>
+        </div>
+    </main>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- AJAX & Page Interaction Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const qrForm = document.getElementById('qr-form');
+            const qrTextInput = document.getElementById('qr-text-input');
+            const generateBtn = document.getElementById('generate-btn');
+            const buttonText = document.getElementById('button-text');
+            const spinnerIcon = document.getElementById('spinner-icon');
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+            const resultContainer = document.getElementById('result-container');
+            const qrImage = document.getElementById('qr-image');
+            const encodedLabel = document.getElementById('encoded-label');
+            const downloadBtn = document.getElementById('download-btn');
+
+            // Form Submit Handler
+            qrForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                // Clear previous results & errors
+                hideError();
+                clearResult();
+
+                const textValue = qrTextInput.value.trim();
+
+                // Frontend validation
+                if (!textValue) {
+                    showError('Please enter a URL or some text to generate a QR Code.');
+                    return;
+                }
+
+                // Show loading state
+                setLoading(true);
+
+                try {
+                    // Fetch CSRF Token from the form
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                    // Send POST request
+                    const response = await fetch('/generate/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify({ text: textValue })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Server returned an error.');
+                    }
+
+                    // Render results on success
+                    renderResult(data.qr_code, data.text);
+
+                } catch (error) {
+                    showError(error.message || 'Unable to connect to the server. Please try again.');
+                } finally {
+                    setLoading(false);
+                }
+            });
+
+            // Download Button Handler
+            downloadBtn.addEventListener('click', () => {
+                const imageSrc = qrImage.src;
+                if (!imageSrc) return;
+
+                const link = document.createElement('a');
+                link.href = imageSrc;
+                link.download = 'qrcode.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+
+            // Helper functions
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    generateBtn.disabled = true;
+                    qrTextInput.disabled = true;
+                    spinnerIcon.classList.remove('d-none');
+                    buttonText.textContent = 'Generating...';
+                } else {
+                    generateBtn.disabled = false;
+                    qrTextInput.disabled = false;
+                    spinnerIcon.classList.add('d-none');
+                    buttonText.textContent = 'Generate QR Code';
+                }
+            }
+
+            function renderResult(base64Image, text) {
+                // Set images source
+                qrImage.src = base64Image;
+                
+                // Set encoded label
+                encodedLabel.textContent = text;
+                encodedLabel.title = text;
+
+                // Show container with animation
+                resultContainer.classList.remove('d-none');
+                // Force layout reflow to trigger CSS transition
+                void resultContainer.offsetWidth;
+                resultContainer.classList.add('show');
+            }
+
+            function clearResult() {
+                resultContainer.classList.remove('show');
+                resultContainer.classList.add('d-none');
+                qrImage.src = '';
+                encodedLabel.textContent = '';
+                encodedLabel.title = '';
+            }
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorAlert.classList.remove('d-none');
+            }
+
+            function hideError() {
+                errorAlert.classList.add('d-none');
+                errorMessage.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>
